@@ -572,6 +572,12 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
     <div id="exNew" class="contents" hidden>
       <div class="page-head"><h2 class="sheet-title">New exercise</h2></div>
       <div class="page-body">
+        <div class="cat-row"><label class="note-msg" for="exType">Exercise type</label>
+          <select id="exType" class="inp">
+            <option value="">Let the AI decide</option>
+            <option value="fill">Fill in the blanks (type the word)</option>
+            <option value="place">Word placement (drag the words)</option>
+          </select></div>
         <div class="card">
           <div class="card-head"><h3>From your class</h3></div>
           <label for="exPaste" class="note-msg">Paste the exercise here, including the instructions. Or upload a photo, PDF, Word or PowerPoint file of it, or paste a picture here with Ctrl+V. It works for "put the word in the right place" and "fill in the blank" exercises.</label>
@@ -2374,6 +2380,13 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
     `"instructions": the exercise instructions in the original language, then a short English translation in parentheses.\n` +
     `Reply with only JSON: {"title": "short title", "type": "place" | "fill", "instructions": "...", "wordBank": [], "items": [{"given": "...", "words": [{"word": "...", "verb": "...", "subject": "..."}], "why": "...", "whyDa": "...", "correct": "...", "alternatives": [], "answers": [["..."]]}]}. Don't use em dashes.`;
 
+  // The learner's choice in the "Exercise type" drop-down on the New exercise page
+  function exTypeNote() {
+    const t = $("#exType").value;
+    if (t === "fill") return `\n\nEXERCISE TYPE (required): use type "fill". Every item needs blanks written as ___ for the learner to type into, and the accepted answers for each blank.`;
+    if (t === "place") return `\n\nEXERCISE TYPE (required): use type "place". The learner drags the given words, shown in parentheses, into the right place in each sentence.`;
+    return "";
+  }
   async function saveNewExercise(raw, fallbackTitle, msgEl) {
     const ex = buildExercise(raw, fallbackTitle);
     if (!ex.items.length) throw { msg: "Couldn't find any sentences to practise in that. Check that the exercise sentences are included, then try again." };
@@ -2392,6 +2405,7 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
     try {
       const raw = await sample.json(
         `Turn this Danish language exercise into an interactive exercise for a learner at CEFR level ${level()}.\n${EX_FORMAT}` +
+        exTypeNote() +
         ($("#exMakeNote").value.trim() ? `\n\nEXTRA INSTRUCTIONS FROM THE LEARNER (follow these):\n${$("#exMakeNote").value.trim()}` : "") +
         (text ? `\n\nEXERCISE:\n${String(text).slice(0, Math.max(P().budget, 8000))}` : "\n\nThe exercise is in the attached file."),
         { attachments, maxTokens: 6000 }
@@ -2441,7 +2455,7 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
       const raw = await sample.json(
         `Write a new Danish exercise for a learner at CEFR level ${level()}. The type must be "${kind}". Write 8 items, each a natural, everyday Danish sentence.` +
         (kind === "place" ? ` Put each word to place in parentheses right after the clause it belongs to, the way textbooks do.` : "") +
-        (topic ? `\nTopic: ${topic}` : "") + ($("#exGenNote").value.trim() ? `\nEXTRA INSTRUCTIONS FROM THE LEARNER (follow these): ${$("#exGenNote").value.trim()}` : "") + (n ? `\nBase it on this lesson note:\n<note>\n${noteBody}\n</note>` : "") +
+        (topic ? `\nTopic: ${topic}` : "") + exTypeNote() + ($("#exGenNote").value.trim() ? `\nEXTRA INSTRUCTIONS FROM THE LEARNER (follow these): ${$("#exGenNote").value.trim()}` : "") + (n ? `\nBase it on this lesson note:\n<note>\n${noteBody}\n</note>` : "") +
         `\nThe instructions should be in Danish, with an English translation.\n${EX_FORMAT}`,
         { maxTokens: 6000 }
       );

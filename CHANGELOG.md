@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (3)
+- Added: an "Exercise type" drop-down at the top of the New exercise page (Let the AI decide, Fill in the blanks, Word placement). It applies to both making an exercise from pasted text or a file and letting the AI write one.
+
 ## 2026-12-01 (2)
 - Fixed: exercises where a word in brackets must be changed (for example a verb in the infinitive that must be written in the correct tense) were made as drag-and-drop word placement. The AI is now told to make these fill-in-the-blank exercises with an empty box to type in. Existing exercises can be changed with "Edit with AI".
 
