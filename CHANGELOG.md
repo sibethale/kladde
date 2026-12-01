@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (2)
+- Fixed: exercises where a word in brackets must be changed (for example a verb in the infinitive that must be written in the correct tense) were made as drag-and-drop word placement. The AI is now told to make these fill-in-the-blank exercises with an empty box to type in. Existing exercises can be changed with "Edit with AI".
+
 ## 2026-12-01
 - Added: paste a screenshot straight into the note text (click in the note, press Ctrl+V). The picture is shrunk and saved inside the note, so you can keep class material next to your own notes. Delete it by clicking it and pressing Delete.
 - Changed: pasting a picture while the cursor is NOT in the note text still makes a lesson from it.
