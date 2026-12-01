@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01
+- Added: paste a screenshot straight into the note text (click in the note, press Ctrl+V). The picture is shrunk and saved inside the note, so you can keep class material next to your own notes. Delete it by clicking it and pressing Delete.
+- Changed: pasting a picture while the cursor is NOT in the note text still makes a lesson from it.
+
 ## 2026-11-26 (7)
 - Added: paste a picture with Ctrl+V instead of uploading it. On an open note it makes a lesson note from the picture. On the New exercise page it makes an exercise from it. Pasting text works as before.
 
