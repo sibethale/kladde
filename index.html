@@ -276,6 +276,8 @@ button { cursor: pointer; }
 .ok-t { color: var(--ok); font-weight: 600; }
 .bad-t { color: var(--accent); font-weight: 600; }
 .blank { font: inherit; font-size: 16px; border: 0; border-bottom: 2px solid var(--sea); background: var(--sea-soft); color: var(--ink); border-radius: 4px 4px 0 0; padding: 0 .3em; margin: 0 .15em; text-align: center; max-width: 100%; }
+.blank-chk { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 50%; width: 1.6em; height: 1.6em; font-size: 12px; line-height: 1; cursor: pointer; padding: 0; margin: 0 .25em 0 0; vertical-align: middle; }
+.blank-chk:hover { color: var(--ok); border-color: var(--ok); }
 .blank.ok { border-color: var(--ok); background: var(--ok-soft); }
 .blank.bad { border-color: var(--accent); background: var(--accent-soft); }
 .bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -1892,7 +1894,7 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
   function freshState(ex) {
     return ex.type === "place"
       ? { pos: ex.items.map((it) => it.chips.map((c) => c.start)), moved: ex.items.map((it) => it.chips.map(() => false)), shown: {}, itemChecked: {}, checked: false }
-      : { val: ex.items.map((it) => it.answers.map(() => "")), shown: {}, itemChecked: {}, checked: false };
+      : { val: ex.items.map((it) => it.answers.map(() => "")), shown: {}, itemChecked: {}, bc: {}, checked: false };
   }
 
   // Turns the AI's JSON into an exercise the app can run
@@ -2090,12 +2092,13 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
         else line += gap + (g === 0 ? "" : " ") + `<span class="tok">${esc(t)}</span>`;
       }
     } else {
-      const grade = showing ? gradeFill(it, st.val[i]) : null;
+      const grade = gradeFill(it, st.val[i]);
       it.parts.forEach((p, b) => {
         line += esc(p);
         if (b < it.parts.length - 1) {
-          const v = st.val[i][b] || "", gc = grade ? (grade[b] === true ? "ok" : grade[b] === false ? "bad" : "") : "";
-          line += `<input class="blank ${gc}" id="bl-${i}-${b}" data-i="${i}" data-b="${b}" value="${esc(v)}" style="width:${Math.max(7, v.length + 2)}ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Blank ${b + 1} in sentence ${i + 1}">`;
+          const v = st.val[i][b] || "", gc = showing || st.bc?.[i + "-" + b] ? (grade[b] === true ? "ok" : grade[b] === false ? "bad" : "") : "";
+          line += `<span class="nb"><input class="blank ${gc}" id="bl-${i}-${b}" data-i="${i}" data-b="${b}" value="${esc(v)}" style="width:${Math.max(7, v.length + 2)}ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Blank ${b + 1} in sentence ${i + 1}">` +
+            `<button class="blank-chk" type="button" data-act="chkblank" data-i="${i}" data-b="${b}" title="Check this word" aria-label="Check blank ${b + 1} in sentence ${i + 1}">✓</button></span>`;
         }
       });
     }
@@ -2137,9 +2140,9 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
     const ex = currentEx, old = $("#exBody").querySelector(`.ex-item[data-i="${i}"]`);
     if (!ex || !old) return;
     const showing = isChecked(ex.state, i) || ex.state.shown[i];
-    const grade = showing && ex.type === "fill" ? gradeFill(ex.items[i], ex.state.val[i]) : null;
+    const grade = ex.type === "fill" ? gradeFill(ex.items[i], ex.state.val[i]) : null;
     old.querySelectorAll(".blank").forEach((inp) => {
-      const g = grade ? grade[+inp.dataset.b] : null;
+      const g = grade && (showing || ex.state.bc?.[i + "-" + inp.dataset.b]) ? grade[+inp.dataset.b] : null;
       inp.classList.remove("ok", "bad");
       if (g === true) inp.classList.add("ok"); else if (g === false) inp.classList.add("bad");
     });
@@ -2247,6 +2250,15 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
         if (first && itemResult(currentEx, i) === true) addXp(2, "sentences");
         saveEx(); refreshItem(i); renderExList();
       });
+      else if (act.dataset.act === "chkblank") {
+        // Check one word only
+        const st = currentEx.state, b = +act.dataset.b;
+        st.bc = st.bc || {}; st.bc[i + "-" + b] = true;
+        const g = gradeFill(currentEx.items[i], st.val[i])[b], inp = document.getElementById(`bl-${i}-${b}`);
+        if (inp) { inp.classList.remove("ok", "bad"); if (g === true) inp.classList.add("ok"); else if (g === false) inp.classList.add("bad"); }
+        if (g === null) setStatus("This word can't be checked automatically. Use Show answer.", "bad");
+        saveEx();
+      }
       else if (act.dataset.act === "ask") askAboutItem(i);
       else if (act.dataset.act === "bank") {
         // Put the word in the box you were last in, or else the first empty box
@@ -2278,6 +2290,7 @@ details summary { cursor: pointer; font-size: 13px; color: var(--sea); }
   exBody.addEventListener("input", (e) => {
     const inp = e.target.closest(".blank"); if (!inp) return;
     currentEx.state.val[+inp.dataset.i][+inp.dataset.b] = inp.value;
+    if (currentEx.state.bc) delete currentEx.state.bc[inp.dataset.i + "-" + inp.dataset.b]; // edited: needs checking again
     inp.style.width = Math.max(7, inp.value.length + 2) + "ch";
     inp.classList.remove("ok", "bad");
     lastBlank = inp.id; saveEx();

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (4)
+- Added: in fill-in-the-blank exercises, a small tick button next to every box checks just that one word (green if right, red if wrong). Typing in the box clears the colour until you check again.
+
 ## 2026-12-01 (3)
 - Added: an "Exercise type" drop-down at the top of the New exercise page (Let the AI decide, Fill in the blanks, Word placement). It applies to both making an exercise from pasted text or a file and letting the AI write one.
 
